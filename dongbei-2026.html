@@ -249,6 +249,7 @@ const places={
  yanjiSlope:{name:'延吉发展大坡',short:'发展大坡',query:'延吉发展大坡',address:'吉林省延吉市发展大坡，具体拍照点以高德搜索结果和现场路况为准',city:'延吉'},
  yanjiWaterMarket:{name:'延吉水上市场',short:'水上市场',query:'延吉水上市场',address:'吉林省延吉市参花街一带，具体入口及当日营业以高德地图和现场为准',city:'延吉'},
  yanjiFolkPark:{name:'中国朝鲜族民俗园',short:'民俗园',query:'延吉中国朝鲜族民俗园',address:'吉林省延吉市中国朝鲜族民俗园，写真门店及集合点以预约信息为准',city:'延吉'},
+ ximuJinhua:{name:'熙茉锦婳店（民俗园写真预约）',short:'熙茉锦婳店',query:'熙茉锦婳店 延吉',address:'延吉市，截图所示地址不完整；具体门店入口与集合点以店家预约确认信息为准',city:'延吉'},
  yanjiWestMarket:{name:'延吉西市场',short:'西市场',query:'延吉西市场',address:'吉林省延吉市海兰路一带，具体入口以高德地图和现场为准',city:'延吉'},
  changbaiStation:{name:'长白山站',short:'长白山站',query:'长白山站',address:'吉林省延边朝鲜族自治州安图县长白山站，具体出站口以12306车票与现场指引为准',city:'安图'},
  longjiaStation:{name:'龙嘉站',short:'龙嘉站',query:'龙嘉站',address:'长春龙嘉国际机场配套铁路站，出站后按T2航站楼指引换乘',city:'长春'},
@@ -289,6 +290,7 @@ document.querySelectorAll('[data-place]').forEach(el=>{const id=el.dataset.place
 document.querySelectorAll('[data-amap-query]').forEach(el=>{el.href=amapSearchURL(el.dataset.amapQuery,el.dataset.city||'长白山');el.target='_blank';el.rel='noopener noreferrer';el.classList.add('place');});
 document.querySelectorAll('[data-map-place]').forEach(el=>{el.setAttribute('href',placeURL(el.dataset.mapPlace));el.setAttribute('target','_blank');el.setAttribute('rel','noopener noreferrer');el.setAttribute('aria-label','导航到'+places[el.dataset.mapPlace].name);});
 const airportCodes={can2:'CAN',can3:'CAN',cgo:'CGO',hrb:'HRB',cgq:'CGQ'};
+flights.find(item=>item.code==='MU6896').confirmOrder=10;
 const flightCards=document.getElementById('flight-cards');
 if(!document.querySelector('.confirmed-list .boarding-pass'))flightCards.innerHTML=flights.map(f=>`
  <article class="boarding-pass" data-confirm-order="${f.confirmOrder}" aria-label="${escapeHTML(f.code)} ${escapeHTML(places[f.from].name)}至${escapeHTML(places[f.to].name)}">
@@ -305,9 +307,14 @@ if(!document.querySelector('.confirmed-list .boarding-pass'))flightCards.innerHT
   <div class="boarding-stub"><div class="boarding-details">${f.note}<br>出发地址：${placeLink(f.from,places[f.from].address)}<br>到达地址：${placeLink(f.to,places[f.to].address)}<br>航司客服 <a href="tel:${f.phone}">${f.phone}</a> · <a href="${f.phoneSource}" target="_blank" rel="noopener noreferrer">航司官网 ↗</a></div><div class="boarding-disclaimer">行程信息 · 非登机凭证</div></div>
  </article>`).join('');
 const confirmedList=document.querySelector('.confirmed-list');
+document.querySelector('.boarding-pass[aria-label^="MU6896"]')?.setAttribute('data-confirm-order','10');
+document.querySelector('.rail-booking:nth-child(2)')?.setAttribute('data-confirm-order','8');
+document.querySelector('.rail-booking:nth-child(3)')?.setAttribute('data-confirm-order','9');
+document.querySelector('.stay-booking-grid [data-confirm-order="6"]')?.setAttribute('data-confirm-order','7');
+const photoBooking=document.createElement('article');photoBooking.className='card tip-card';photoBooking.dataset.confirmOrder='6';photoBooking.innerHTML='<h3><a data-place="ximuJinhua"></a> <span class="badge">已预约 · 4人</span></h3><p>预约：<time datetime="2026-12-06T08:00:00+08:00">2026年12月6日08:00</time>（北京时间 UTC+8）。</p><p>熙茉锦婳店妆造、服装与写真拍摄预约；不包含中国朝鲜族民俗园门票，入园票需另行确认/购买。</p><p>集合地点：<a data-place="ximuJinhua">高德地图搜索熙茉锦婳店</a>。截图地址显示不完整，具体门店入口及集合点以店家预约确认信息为准。</p>';confirmedList.append(photoBooking);photoBooking.querySelectorAll('[data-place]').forEach(el=>{const id=el.dataset.place;el.href=placeURL(id);el.title=places[id].address;el.target='_blank';el.rel='noopener noreferrer';el.classList.add('place');if(!el.textContent)el.textContent=places[id].name;});
 const confirmedCards=[...confirmedList.querySelectorAll('[data-confirm-order]')].sort((a,b)=>Number(a.dataset.confirmOrder)-Number(b.dataset.confirmOrder));
 confirmedList.replaceChildren(...confirmedCards);
-const railDates={'4':'2026-12-05','7':'2026-12-06','8':'2026-12-08'};
+const railDates={'4':'2026-12-05','8':'2026-12-06','9':'2026-12-08'};
 confirmedCards.forEach(card=>{const order=card.dataset.confirmOrder,flight=flights.find(item=>String(item.confirmOrder)===order);if(flight)card.dataset.confirmDate=flight.date;else if(railDates[order])card.dataset.confirmDate=railDates[order];else{const times=[...card.querySelectorAll('time[datetime]')];if(times.length>1){card.dataset.confirmStart=times[0].dateTime.slice(0,10);card.dataset.confirmEnd=times[1].dateTime.slice(0,10);}}});
 flightCards.hidden=true;
 confirmedList.append(flightCards);
@@ -396,6 +403,10 @@ const days=[
   {time:'19:55',title:'抵达广州白云机场 T3',place:'can3',booked:true,note:'接机约在T3，不能沿用去程T2的位置。预留取行李时间后再会合，旅行结束。'}
  ]}
 ];
+const folkPhotoEvent=days.find(day=>day.date==='2026-12-06').events.find(event=>event.time==='08:00');
+folkPhotoEvent.title='熙茉锦婳店妆造与写真拍摄';folkPhotoEvent.place='ximuJinhua';folkPhotoEvent.booked=true;folkPhotoEvent.ticket='已预约 · 不含民俗园门票';folkPhotoEvent.note='四人已预约08:00妆造、服装与写真拍摄；预约不包含中国朝鲜族民俗园门票，入园票需另行确认/购买。店铺与具体集合入口以店家预约信息为准，尽量在11:30前结束，避免影响午餐、西市场和高铁。';
+document.querySelector('#todo .todo-list li:first-child b').textContent='购买/确认12月6日民俗园门票';
+document.querySelector('#todo .todo-list li:first-child p').textContent='熙茉锦婳店08:00写真已预约（4人），但不包含民俗园门票；另行核实入园预约和门票，并向店家确认具体集合入口。写真须尽量在11:30前结束，避免影响午餐、西市场和高铁。';
 function dailyMap(d){
  const dense=d.route.length>6,width=dense?d.route.length*150+30:620,height=280,points=dense?d.mapPoints.map((p,i)=>[90+i*150,p[1]]):d.mapPoints,ids=d.route,segments=d.mapSegments||[points.map((_,i)=>i)];
  const paths=segments.map((segment,i)=>{
